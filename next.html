@@ -153,11 +153,11 @@ const pbr = (id) => {
   set.use = (fn) => { set.users.push(fn); for (const k of ["map", "normalMap", "roughnessMap"]) if (set[k]) fn(k, set[k]); };
   return set;
 };
-const walnut = pbr("american_walnut_veneer");
+const walnut = pbr("sapele_veneer");
 const floorTex = pbr("plank_flooring_02");
 
 // a material using the walnut set, tiled for a board of size (u, v) metres; rot turns the grain
-const woodMat = (u, v, rot = 0, tint = "#ffffff") => {
+const woodMat = (u, v, rot = 0, tint = "#B07A55") => {
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: 1, metalness: 0, envMapIntensity: 0.8, normalScale: new THREE.Vector2(0.6, 0.6) });
   walnut.use((k, src) => { const tx = src.clone(); tx.repeat.set(u / 0.9, v / 0.9); tx.rotation = rot; tx.center.set(.5, .5); m[k] = tx; m.needsUpdate = true; });
   return m;
@@ -178,7 +178,7 @@ const board = (w, h, d, x, y, z, mat) => {
 board(B, H, D, -W / 2 + B / 2, H / 2, 0, woodMat(D, H, Math.PI / 2));
 board(B, H, D, W / 2 - B / 2, H / 2, 0, woodMat(D, H, Math.PI / 2));
 for (let i = 0; i <= TIERS; i++) board(W - 2 * B + 0.002, B, D, 0, boardY(i) + B / 2, 0, woodMat(W, D));
-board(W - 2 * B, H - 2 * B, 0.012, 0, H / 2, -D / 2 + 0.006, woodMat(W, H, 0, "#9c8f86"));
+board(W - 2 * B, H - 2 * B, 0.012, 0, H / 2, -D / 2 + 0.006, woodMat(W, H, 0, "#6E4C38"));
 const divX = W / 2 - B - 0.25;
 for (const t of [TIERS - 1, TIERS - 2]) board(B * .8, TH - B, D - 0.02, divX, shelfTop(t) + (TH - B) / 2, 0.005, woodMat(D, TH, Math.PI / 2));
 // legs
