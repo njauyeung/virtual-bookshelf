@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshelf · Nathan Auyeung</title>
+<meta name="description" content="Some of the things Nathan Auyeung is reading, and some of the things he's read.">
+<style>
+  /*
+    VOICE: a calm, editorial library that comes alive as you scroll.
+    IDEA: two ways in. Catalog = every cover at a glance. Scroll = a guided walk, one book at a time, like a product launch page.
+    PICTURE: the real covers, large; each book's own colour washes the page as it arrives.
+    COLOUR/TYPE: Eggshell, ink, Electric Blue links; Arial, big headline.
+    LAYOUT: centred title, mode tabs, then the chosen mode; book total at the foot.
+  */
+  :root { --bg: #F3EFE7; --ink: #2B2926; --muted: #8A857C; --line: #DEDACF; --card: #FBF9F5; --blue: #2F5CFF; }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  html { scroll-behavior: smooth; }
+  body { font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); overflow-x: clip; }
+  a { color: inherit; }
+
+  /* ---------- header + tabs ---------- */
+  .top { text-align: center; padding: clamp(56px, 9vw, 110px) 24px 26px; }
+  h1 { font-size: clamp(56px, 10vw, 128px); line-height: .92; font-weight: 900; letter-spacing: -.045em; }
+  .tabs { position: sticky; top: 14px; z-index: 20; display: flex; justify-content: center; margin: 0 auto 8px; }
+  .tabs div { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(43,41,38,.86); backdrop-filter: blur(12px);
+              box-shadow: 0 10px 24px -12px rgba(0,0,0,.45); }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 700; color: #EDE8DF; background: none; border: 0; padding: 10px 22px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s; }
+  .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); }
+  .tabs button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- catalog ---------- */
+  .catalog { max-width: 1180px; margin: 0 auto; padding: 34px 32px 40px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 28px; list-style: none; padding: 0; }
+  .grid li { display: flex; }
+  .card { display: flex; flex-direction: column; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden;
+          font: inherit; text-align: left; color: inherit; cursor: pointer; transition: transform .25s, box-shadow .25s; }
+  .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 34px -16px rgba(43,41,38,.35); outline: none; }
+  .card:focus-visible { box-shadow: 0 0 0 3px var(--blue); }
+  .stage { aspect-ratio: 4 / 3; display: grid; place-items: center; position: relative; overflow: hidden; background: var(--bc); }
+  .stage .bgimg { position: absolute; left: -15%; right: -15%; top: -35%; height: 170%; background-size: cover; background-position: center;
+                  filter: blur(26px) saturate(1.25) brightness(1.05); opacity: .75; transform: translateY(var(--par, 0px)) scale(1.1); will-change: transform; }
+  .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 40%, rgba(0,0,0,.12)); z-index: 1; }
+  .stage::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 9%; height: 14px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.4), transparent 70%); filter: blur(2px); z-index: 1; }
+  .book { position: relative; z-index: 2; height: 80%; aspect-ratio: 2 / 3; border-radius: 2px 5px 5px 2px; overflow: hidden; background: var(--bc);
+          box-shadow: 0 2px 2px rgba(0,0,0,.12), 0 20px 28px -12px rgba(0,0,0,.55), inset 3px 0 4px -1px rgba(0,0,0,.3);
+          transform: translateY(-4%); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .book img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .book::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.22) 0, rgba(255,255,255,.18) 3%, transparent 7%), linear-gradient(115deg, rgba(255,255,255,.18), transparent 40%); }
+  .card:hover .book { transform: translateY(-7%) rotate(-1.5deg); }
+  .made { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 12px; color: var(--fc); text-align: left; }
+  .made b { font-size: 20px; line-height: 1.05; } .made span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .meta { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 2px; }
+  .meta b { font-size: 18px; line-height: 1.25; } .meta span { font-size: 14px; color: var(--muted); font-weight: 700; }
+
+  /* ---------- scroll mode ---------- */
+  .flow { position: relative; }
+  .scene { position: relative; height: 175vh; pointer-events: none; }
+  .scene + .scene { margin-top: -70vh; }
+  .scene .txt a { pointer-events: auto; }
+  .wash { position: fixed; inset: 0; z-index: -1; transition: background 1s ease; background: radial-gradient(90% 80% at var(--gx, 50%) 50%, color-mix(in srgb, var(--wc, #F3EFE7) 38%, #F3EFE7), #F3EFE7 70%); }
+  .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; align-items: center;
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); padding: 90px clamp(24px, 7vw, 120px) 40px;
+         background: transparent; }
+  .scene.right .stage3d { order: 2; }
+  .stage3d { display: grid; place-items: center; perspective: 1400px; height: 100%; }
+  .bk { position: relative; height: min(68vh, 560px); aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; background: var(--bc); transform-style: preserve-3d;
+        box-shadow: 0 40px 80px -30px rgba(0,0,0,.55), 0 6px 14px rgba(0,0,0,.12);
+        transform: translateX(var(--tx)) translateY(var(--ty)) rotateY(var(--ry)) rotateZ(var(--rz)) scale(var(--sc)); opacity: var(--op); will-change: transform, opacity; }
+  .bk img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+  .bk::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+               background: linear-gradient(90deg, rgba(0,0,0,.3) 0, rgba(255,255,255,.22) 2.5%, transparent 6%), linear-gradient(115deg, rgba(255,255,255,var(--gl)), transparent 45%); }
+  .bk .made b { font-size: 40px; } .bk .made span { font-size: 14px; } .bk .made { padding: 30px 26px; }
+  .txt { max-width: 520px; }
+  .txt > * { opacity: var(--o, 0); transform: translateY(calc((1 - var(--o, 0)) * 28px)); will-change: transform, opacity; }
+  .num { font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
+  .txt h2 { font-size: clamp(36px, 5vw, 68px); line-height: 1; letter-spacing: -.035em; margin: 14px 0 12px; text-wrap: balance; }
+  .txt .au { font-size: clamp(18px, 2vw, 22px); font-weight: 700; color: var(--muted); }
+  .txt p.d { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.55; margin-top: 22px; }
+  .txt .go { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff;
+             text-decoration: none; font-weight: 700; font-size: 15px; transition: background .2s; }
+  .txt .go:hover, .txt .go:focus-visible { background: var(--blue); outline: none; }
+  .progress { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: 6px; }
+  .progress i { width: 4px; height: 14px; border-radius: 2px; background: rgba(43,41,38,.2); transition: background .3s, height .3s; }
+  .progress i.on { background: var(--ink); height: 26px; }
+  .intro { height: 70vh; display: grid; place-items: center; text-align: center; padding: 0 24px; }
+  .intro p { font-size: clamp(20px, 2.4vw, 28px); color: var(--muted); font-weight: 700; }
+  .intro p span { display: block; font-size: 15px; margin-top: 14px; animation: bob 1.8s infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* ---------- footer ---------- */
+  footer { text-align: center; padding: 60px 24px 90px; }
+  footer b { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.02em; }
+
+  /* ---------- card ---------- */
+  .modal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(30,24,18,.55); backdrop-filter: blur(5px); }
+  .modal.open { display: flex; }
+  .sheet { width: min(720px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #FBF9F5; border-radius: 22px; position: relative;
+           display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; padding: 30px; align-items: center; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  .cover { aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; overflow: hidden; background: var(--bc); position: relative; box-shadow: 0 16px 32px -10px rgba(0,0,0,.5); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .made b { font-size: 28px; }
+  .info { display: flex; flex-direction: column; gap: 10px; }
+  .info h3 { font-size: clamp(25px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+  .info h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: rgba(47,92,255,.45); }
+  .info h3 a:hover, .info h3 a:focus-visible { color: var(--blue); outline: none; }
+  .info h3 a span { font-size: .6em; vertical-align: .25em; margin-left: 4px; }
+  .by { font-size: 16px; color: var(--muted); font-weight: 700; } .desc { font-size: 17px; line-height: 1.55; }
+  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #EFEAE2; font-size: 24px; cursor: pointer; }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+  @media (max-width: 760px) {
+    .pin { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 22px; padding: 80px 22px 30px; text-align: center; }
+    .scene.right .stage3d { order: 0; } .stage3d { height: auto; } .bk { height: 42vh; } .txt { margin: 0 auto; } .txt p.d { font-size: 17px; margin-top: 12px; } .txt .go { margin-top: 16px; }
+    .progress { display: none; }
+  }
+  @media (max-width: 560px) { .catalog { padding: 26px 16px; } .grid { gap: 14px; } .meta { padding: 12px 12px 14px; } .meta b { font-size: 15px; } .meta span { font-size: 12px; }
+    .sheet { grid-template-columns: 1fr; padding: 22px; } .cover { width: 170px; margin: 0 auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .txt > * { opacity: 1; transform: none; } .bk { --tx: 0px !important; --ry: 0deg !important; --sc: 1 !important; --op: 1 !important; } }
+</style>
+</head>
+<body>
+<header class="top"><h1>Bookshelf</h1></header>
+<nav class="tabs" aria-label="View"><div role="tablist">
+  <button role="tab" id="tCatalog" aria-selected="true" aria-controls="catalogPanel">Catalog</button>
+  <button role="tab" id="tScroll" aria-selected="false" aria-controls="flowPanel">Scroll</button>
+</div></nav>
+
+<section class="catalog" id="catalogPanel" role="tabpanel" aria-labelledby="tCatalog"><ul class="grid" id="grid"></ul></section>
+<section class="flow" id="flowPanel" role="tabpanel" aria-labelledby="tScroll" hidden>
+  <div class="wash" id="wash" aria-hidden="true"></div>
+  <div class="intro"><p>One book at a time.<span>Scroll ↓</span></p></div>
+  <div id="scenes"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</section>
+
+<footer><b id="total"></b></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet"><button class="x" id="close" aria-label="Close">×</button>
+    <div class="cover" id="mCover"></div>
+    <div class="info"><h3 id="mTitle"></h3><p class="by" id="mBy"></p><p class="desc" id="mDesc"></p></div></div>
+</div>
+
+<script src="books.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const S = window.SHELF, all = [...S.reading, ...S.read];
+  const img = b => `https://covers.openlibrary.org/b/id/${+b.cover}-L.jpg`;
+  const made = b => `<div class="made"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`;
+  const style = b => `--bc:${esc(b.spine[0])};--fc:${esc(b.spine[1])}`;
+  const link = b => S.amazon + encodeURIComponent(`${b.title} ${b.author.split(/ & /)[0]}`);
+  const face = b => b.cover ? `<img src="${img(b)}" alt="" loading="lazy">` : made(b);
+  document.getElementById("total").textContent = `${all.length} books`;
+
+  // ----- catalog -----
+  document.getElementById("grid").innerHTML = all.map((b, i) => `<li><button type="button" class="card" data-i="${i}" aria-label="${esc(b.title)} by ${esc(b.author)}" style="${style(b)}">
+      <div class="stage">${b.cover ? `<span class="bgimg" style="background-image:url('${img(b)}')"></span>` : ""}<div class="book">${face(b)}</div></div>
+      <div class="meta"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div></button></li>`).join("");
+
+  // ----- scroll mode -----
+  const pad = n => String(n).padStart(2, "0");
+  document.getElementById("scenes").innerHTML = all.map((b, i) => `<section class="scene ${i % 2 ? "right" : "left"}" style="${style(b)}">
+      <div class="pin">
+        <div class="stage3d"><div class="bk">${face(b)}</div></div>
+        <div class="txt">
+          <p class="num">${pad(i + 1)} / ${pad(all.length)}</p>
+          <h2>${esc(b.title)}</h2>
+          <p class="au">${esc(b.author)}</p>
+          <p class="d">${esc(b.description)}</p>
+          <a class="go" href="${esc(link(b))}" target="_blank" rel="noopener">Find it on Amazon.ca ↗</a>
+        </div>
+      </div></section>`).join("");
+  document.getElementById("progress").innerHTML = all.map(() => "<i></i>").join("");
+
+  const scenes = [...document.querySelectorAll(".scene")], ticks = [...document.querySelectorAll("#progress i")];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const span = (p, a, b) => ease(clamp((p - a) / (b - a)));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const parallax = [...document.querySelectorAll(".bgimg")];
+
+  // the book most in view = highest opacity
+  const curBook = (sc) => { let best = 0, bi = -1; sc.forEach((s, i) => { const o = +(s.querySelector(".bk").style.getPropertyValue("--op") || 0); if (o > best) { best = o; bi = i; } }); return best > .05 ? bi : -1; };
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (!document.getElementById("flowPanel").hidden) {
+      let cur = 0;
+      scenes.forEach((s, i) => {
+        const r = s.getBoundingClientRect(); const total = r.height - vh;
+        const p = clamp(-r.top / total, -1, 1.4);          // 0 when pinned starts, 1 when it ends
+        if (r.top < vh * .5 && r.bottom > vh * .5) cur = i;
+        if (r.bottom < -vh || r.top > vh * 2) return;
+        const dir = s.classList.contains("right") ? 1 : -1;
+        const inP = span(p, -0.85, 0.08), outP = span(p, 0.78, 1.12);
+        const bk = s.querySelector(".bk").style;
+        bk.setProperty("--tx", `${(1 - inP) * dir * 38 + outP * -dir * 6}vw`);
+        bk.setProperty("--ty", `${outP * -8}vh`);
+        bk.setProperty("--ry", `${(1 - inP) * dir * -48 + outP * dir * 14}deg`);
+        bk.setProperty("--rz", `${(1 - inP) * dir * 6}deg`);
+        bk.setProperty("--sc", (0.78 + inP * 0.22 - outP * 0.08).toFixed(3));
+        bk.setProperty("--op", (clamp(inP * 1.4) * (1 - outP)).toFixed(3));
+        bk.setProperty("--gl", (0.1 + inP * 0.12).toFixed(3));
+        const kids = s.querySelectorAll(".txt > *");
+        const starts = [-0.2, -0.12, -0.04, 0.06, 0.16];
+        const textOut = span(p, 0.6, 0.86);
+        kids.forEach((k, j) => k.style.setProperty("--o", (span(p, starts[j], starts[j] + 0.16) * (1 - textOut)).toFixed(3)));
+      });
+      cur = curBook(scenes); ticks.forEach((t, i) => t.classList.toggle("on", i === cur));
+      const w = document.getElementById("wash").style;
+      if (cur >= 0) { w.setProperty("--wc", all[cur].spine[0]); w.setProperty("--gx", scenes[cur].classList.contains("right") ? "72%" : "28%"); } else w.setProperty("--wc", "#F3EFE7");
+    } else {
+      for (const el of parallax) { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
+        const c = (r.top + r.height / 2 - vh / 2) / vh; el.style.setProperty("--par", `${(c * -60).toFixed(1)}px`); }
+    }
+  };
+  const onScroll = () => { if (!ticking && !calm) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+
+  // ----- tabs (#catalog / #scroll) -----
+  const setMode = (m) => {
+    const scroll = m === "scroll";
+    document.getElementById("catalogPanel").hidden = scroll; document.getElementById("flowPanel").hidden = !scroll;
+    document.getElementById("tCatalog").setAttribute("aria-selected", String(!scroll)); document.getElementById("tScroll").setAttribute("aria-selected", String(scroll));
+    if (location.hash !== "#" + m) history.replaceState(null, "", "#" + m);
+    calm ? scenes.forEach(s => s.querySelectorAll(".txt > *").forEach(k => k.style.setProperty("--o", 1))) : update();
+  };
+  document.getElementById("tCatalog").addEventListener("click", () => setMode("catalog"));
+  document.getElementById("tScroll").addEventListener("click", () => setMode("scroll"));
+  addEventListener("hashchange", () => setMode(location.hash === "#scroll" ? "scroll" : "catalog"));
+  setMode(location.hash === "#scroll" ? "scroll" : "catalog");
+
+  // ----- card -----
+  const modal = document.getElementById("modal"); let opener = null;
+  const open = (i, el) => { opener = el; const b = all[i], cov = document.getElementById("mCover");
+    cov.setAttribute("style", style(b)); cov.innerHTML = b.cover ? `<img alt="Cover of ${esc(b.title)}" src="${img(b)}">` : made(b);
+    document.getElementById("mTitle").innerHTML = `<a href="${esc(link(b))}" target="_blank" rel="noopener">${esc(b.title)}<span aria-hidden="true">↗</span></a>`;
+    document.getElementById("mBy").textContent = b.author; document.getElementById("mDesc").textContent = b.description;
+    modal.classList.add("open"); document.getElementById("close").focus(); };
+  const shut = () => { modal.classList.remove("open"); opener && opener.focus(); };
+  document.getElementById("grid").addEventListener("click", e => { const b = e.target.closest(".card"); if (b) open(+b.dataset.i, b); });
+  document.getElementById("close").addEventListener("click", shut);
+  modal.addEventListener("click", e => { if (e.target === modal) shut(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) shut(); });
+}
+</script>
+</body>
+</html>
