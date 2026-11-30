@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshelf · Nathan Auyeung</title>
+<meta name="description" content="A virtual bookshelf of the books Nathan Auyeung has read and is reading.">
+<style>
+  /*
+    VOICE: warm, personal, a quiet room with good light.
+    IDEA: a walnut mid-century bookshelf against a greige wall; each book is a real spine you can pull out.
+    PICTURE: the shelf itself, five offset rounded tiers, books standing spine-out with a few objects.
+    COLOUR/TYPE: walnut + greige wall + oak floor; spines in each book's own colours; Arial only.
+    LAYOUT: short header, the shelf centred and filling the screen, a pull-out card for the chosen book.
+  */
+  :root {
+    --wall: #E6E0D6; --wall2: #D9D2C6; --ink: #2B2926; --muted: #7C766C;
+    --wood: #9A5426; --wood-dk: #6E3714; --wood-lt: #C07440; --blue: #2F5CFF;
+    --tier-h: 210px; --edge: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  body { font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--ink); overflow-x: clip;
+         background: radial-gradient(1200px 700px at 50% 30%, #EFEAE2, var(--wall) 60%, var(--wall2)); min-height: 100vh; }
+  a { color: inherit; }
+
+  header { max-width: 760px; margin: 0 auto; padding: 36px 24px 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .back { font-size: 14px; font-weight: 700; text-decoration: none; color: var(--muted); }
+  .back:hover, .back:focus-visible { color: var(--ink); outline: none; }
+  h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.05; letter-spacing: -.02em; margin-top: 6px; }
+  .count { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .count b { color: var(--ink); }
+
+  /* ---------- the shelf ---------- */
+  .room { padding: 28px 16px 0; display: flex; justify-content: center; }
+  .unit { width: min(640px, 100%); position: relative; padding-bottom: 46px; }
+  .tier { position: relative; height: var(--tier-h); margin-top: 22px;
+          border: var(--edge) solid var(--wood); border-radius: 26px;
+          background: linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,.04) 40%, rgba(0,0,0,.08)), #CFC6B8;
+          box-shadow: inset 0 10px 18px rgba(0,0,0,.18), 0 10px 18px -8px rgba(60,30,10,.45);
+          display: flex; align-items: flex-end; gap: 0; padding: 0 14px; }
+  .tier::before { content: ""; position: absolute; inset: calc(var(--edge) * -1); border-radius: 26px; pointer-events: none;
+          background: repeating-linear-gradient(92deg, rgba(255,255,255,.07) 0 2px, transparent 2px 9px, rgba(0,0,0,.06) 9px 11px, transparent 11px 23px);
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: var(--edge); }
+  .tier.l { margin-right: 54px; } .tier.r { margin-left: 54px; }
+  .post { position: absolute; bottom: 100%; width: 22px; height: 22px; background: linear-gradient(90deg, var(--wood-dk), var(--wood), var(--wood-dk)); }
+  .divider { align-self: stretch; width: 14px; margin: 0 14px; background: linear-gradient(90deg, var(--wood-dk), var(--wood-lt) 50%, var(--wood-dk)); flex: none; }
+  .group { display: flex; align-items: flex-end; height: 100%; }
+  .grow { flex: 1; }
+  .legs { position: absolute; left: 10%; right: 10%; bottom: 0; height: 46px; display: flex; justify-content: space-between; }
+  .legs span { width: 26px; height: 46px; background: linear-gradient(90deg, var(--wood-dk), var(--wood), var(--wood-dk)); border-radius: 0 0 6px 6px; }
+  .floor { height: 90px; background: repeating-linear-gradient(90deg, #A86A3C 0 160px, #9C5F33 160px 162px, #B27443 162px 330px, #9A5D31 330px 332px);
+           box-shadow: inset 0 14px 22px rgba(0,0,0,.22); }
+
+  /* ---------- spines ---------- */
+  .book { position: relative; height: calc(var(--h) * 1%); width: calc(var(--w) * 1.22); flex: none; border: 0; padding: 0; cursor: pointer;
+          background: var(--bg); color: var(--fg); border-radius: 3px 3px 1px 1px; font: inherit;
+          box-shadow: inset 3px 0 4px rgba(255,255,255,.22), inset -4px 0 6px rgba(0,0,0,.28), 1px 0 0 rgba(0,0,0,.25);
+          transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; transform-origin: bottom center; }
+  .book::before, .book::after { content: ""; position: absolute; left: 4px; right: 4px; height: 2px; background: currentColor; opacity: .35; }
+  .book::before { top: 9px; } .book::after { bottom: 9px; }
+  .book .t { position: absolute; inset: 18px 2px 30px; display: flex; align-items: center; justify-content: center;
+             writing-mode: vertical-rl; font-size: 13.5px; font-weight: 700; line-height: 1.08; text-align: center; overflow: hidden; letter-spacing: .01em; }
+  .book .a { position: absolute; left: 0; right: 0; bottom: 13px; text-align: center; font-size: 8px; font-weight: 700; opacity: .8; text-transform: uppercase; letter-spacing: 0; white-space: nowrap; overflow: hidden; }
+  .book:hover, .book:focus-visible { transform: translateY(-14px); outline: none; z-index: 2;
+          box-shadow: inset 3px 0 4px rgba(255,255,255,.25), inset -4px 0 6px rgba(0,0,0,.28), 0 12px 18px -6px rgba(0,0,0,.45); }
+  .book:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blue); }
+  .book.lean { transform: rotate(-9deg); transform-origin: bottom left; margin-left: 10px; }
+  .book.lean:hover, .book.lean:focus-visible { transform: rotate(-9deg) translateY(-12px); }
+
+  /* ---------- objects ---------- */
+  .obj { flex: none; position: relative; }
+  .frame { width: 92px; height: 116px; background: #1D1B19; border-radius: 3px; padding: 9px; box-shadow: 0 6px 10px -4px rgba(0,0,0,.5); transform: rotate(-3deg); transform-origin: bottom; }
+  .frame > div { width: 100%; height: 100%; background: #F3EFE7; display: grid; place-items: center; text-align: center; padding: 6px; font-size: 11px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+  .frame b { display: block; font-size: 26px; line-height: 1; color: var(--wood); }
+  .vase { width: 44px; height: 70px; }
+  .vase i { position: absolute; bottom: 0; left: 4px; width: 36px; height: 50px; border-radius: 45% 45% 40% 40% / 55% 55% 40% 40%; background: radial-gradient(circle at 35% 30%, #F1E6D3, #BBA98C 70%); box-shadow: 0 4px 6px -2px rgba(0,0,0,.35); }
+  .vase s { position: absolute; bottom: 44px; left: 20px; width: 3px; height: 60px; background: #5F6E43; transform-origin: bottom; border-radius: 2px; }
+  .vase s:nth-of-type(2) { transform: rotate(-24deg); height: 52px; } .vase s:nth-of-type(3) { transform: rotate(22deg); height: 48px; }
+  .vase s::after { content: ""; position: absolute; top: -8px; left: -6px; width: 15px; height: 15px; border-radius: 50% 0; background: #7C8E55; transform: rotate(45deg); }
+  .orb { width: 52px; height: 74px; }
+  .orb i { position: absolute; bottom: 12px; left: 4px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 4%, #6C8CFF 18%, #2F5CFF 45%, #1A2A7A 85%); box-shadow: 0 6px 10px -3px rgba(0,0,0,.45); }
+  .orb s { position: absolute; bottom: 0; left: 8px; width: 36px; height: 14px; background: linear-gradient(#2A2622, #14110F); border-radius: 3px; }
+  .bookend { width: 18px; height: 64px; background: linear-gradient(90deg, #2A2622, #4A433C 50%, #2A2622); border-radius: 3px 10px 3px 3px; box-shadow: 2px 3px 6px rgba(0,0,0,.4); }
+  .label { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+
+  /* ---------- pull-out card ---------- */
+  .modal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 20px;
+           background: rgba(30, 22, 16, .62); backdrop-filter: blur(4px); }
+  .modal.open { display: flex; }
+  .sheet { width: min(760px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #FBF9F5; border-radius: 22px; position: relative;
+           display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px; padding: 30px; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+           animation: pull .35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes pull { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  .cover { aspect-ratio: 2 / 3; border-radius: 4px 10px 10px 4px; overflow: hidden; background: var(--bg); box-shadow: -6px 0 0 -2px rgba(0,0,0,.25) inset, 0 14px 30px -10px rgba(0,0,0,.55); position: relative; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .made { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 18px; color: var(--fg); }
+  .made b { font-size: 30px; line-height: 1.02; letter-spacing: -.02em; }
+  .made span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+  .info { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+  .status { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: #EAF0E3; color: #3F5A2A; }
+  .status.now { background: #FFF1D6; color: #8A5A00; }
+  .info h2 { font-size: clamp(26px, 3.6vw, 34px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+  .by { font-size: 16px; color: var(--muted); font-weight: 700; }
+  .desc { font-size: 17px; line-height: 1.55; }
+  .buy { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px;
+         background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; transition: background .2s, transform .2s; }
+  .buy:hover, .buy:focus-visible { background: var(--blue); transform: translateY(-2px); outline: none; }
+  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #EFEAE2; color: var(--ink); font-size: 24px; cursor: pointer; }
+  .x:hover, .x:focus-visible { background: #E2DBCF; outline: none; }
+  .nav { display: flex; gap: 8px; margin-top: 4px; }
+  .nav button { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DEDACF; background: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--ink); }
+  .nav button:hover, .nav button:focus-visible { border-color: var(--ink); outline: none; }
+
+  @media (max-width: 640px) {
+    :root { --tier-h: 168px; --edge: 11px; }
+    .tier { padding: 0 8px; border-radius: 20px; }
+    .tier.l { margin-right: 18px; } .tier.r { margin-left: 18px; }
+    .book { width: calc(var(--w) * .78); }
+    .book .t { font-size: 10px; inset: 14px 0 24px; }
+    .book .a { display: none; }
+    .divider { margin: 0 8px; width: 10px; }
+    .frame { width: 70px; height: 90px; padding: 7px; } .frame b { font-size: 20px; } .frame > div { font-size: 9px; }
+    .vase, .orb { transform: scale(.8); transform-origin: bottom; }
+    .sheet { grid-template-columns: 1fr; padding: 22px; gap: 18px; }
+    .cover { width: 180px; margin: 0 auto; }
+    .label { top: -30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="https://njauyeung.github.io/">← Projects</a>
+    <h1>Bookshelf</h1>
+  </div>
+  <p class="count" id="count"></p>
+</header>
+
+<div class="room"><div class="unit" id="unit"></div></div>
+<div class="floor" aria-hidden="true"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <button class="x" id="close" aria-label="Close">×</button>
+    <div class="cover" id="mCover"></div>
+    <div class="info">
+      <span class="status" id="mStatus"></span>
+      <h2 id="mTitle"></h2>
+      <p class="by" id="mBy"></p>
+      <p class="desc" id="mDesc"></p>
+      <a class="buy" id="mBuy" target="_blank" rel="noopener">Buy on Amazon.ca ↗</a>
+      <div class="nav"><button type="button" id="prev">← Previous</button><button type="button" id="next">Next →</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="books.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const S = window.SHELF;
+  const all = [...S.reading.map(b => ({ ...b, now: true })), ...S.read.map(b => ({ ...b, now: false }))];
+  document.getElementById("count").innerHTML = `<b>${S.read.length}</b> read · <b>${S.reading.length}</b> reading`;
+
+  const spine = (b, i, lean) =>
+    `<button type="button" class="book${lean ? " lean" : ""}" data-i="${i}" aria-label="${esc(b.title)} by ${esc(b.author)}"
+      style="--bg:${esc(b.spine[0])};--fg:${esc(b.spine[1])};--w:${+b.width}px;--h:${+b.h}">
+      <span class="t">${esc(b.title)}</span><span class="a">${esc(b.author.split(/ & |, /)[0].split(" ").pop())}</span></button>`;
+  const books = (from, n, leanLast) => all.slice(from, from + n).map((b, k) => spine(b, from + k, leanLast && k === n - 1)).join("");
+
+  const frame = (big, small) => `<div class="obj frame"><div><span><b>${esc(big)}</b>${esc(small)}</span></div></div>`;
+  const vase = `<div class="obj vase" aria-hidden="true"><i></i><s></s><s></s><s></s></div>`;
+  const orb = `<div class="obj orb" aria-hidden="true"><s></s><i></i></div>`;
+  const bookend = `<div class="obj bookend" aria-hidden="true"></div>`;
+
+  // reading (3) on top, then the 22 read books across four tiers: 6, 5, 6, 5
+  const r = S.reading.length;
+  const tiers = [
+    { cls: "l", html: `<div class="group" style="position:relative"><span class="label">Now reading</span>${books(0, r)}</div><div class="grow"></div>${vase}<div class="divider"></div>${frame(S.reading.length, "on the go")}` },
+    { cls: "r", html: `${orb}<div class="divider"></div><div class="group">${books(r, 6)}</div><div class="grow"></div>${bookend}` },
+    { cls: "l", html: `<div class="group">${books(r + 6, 5, true)}</div><div class="grow"></div><div class="divider"></div>${frame(S.read.length, "books read")}` },
+    { cls: "r", html: `${bookend}<div class="group">${books(r + 11, 6)}</div><div class="grow"></div>${vase}` },
+    { cls: "l", html: `<div class="group">${books(r + 17, 5, true)}</div><div class="grow"></div>${orb}` }
+  ];
+  document.getElementById("unit").innerHTML = tiers.map((t, i) =>
+    `<div class="tier ${t.cls}">${i ? `<span class="post" style="${i % 2 ? "right:22%" : "left:22%"}"></span>` : ""}${t.html}</div>`).join("") +
+    `<div class="legs" aria-hidden="true"><span></span><span></span></div>`;
+
+  // shrink any author name that doesn't fit its spine
+  document.querySelectorAll(".book .a").forEach(el => { let f = 8; while (el.scrollWidth > el.clientWidth && f > 5.5) { f -= .5; el.style.fontSize = f + "px"; } });
+
+  // pull-out card
+  const modal = document.getElementById("modal");
+  let cur = 0, opener = null;
+  const show = i => {
+    cur = (i + all.length) % all.length; const b = all[cur];
+    const cov = document.getElementById("mCover");
+    cov.style.setProperty("--bg", b.spine[0]); cov.style.setProperty("--fg", b.spine[1]);
+    const made = `<div class="made"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`;
+    cov.innerHTML = b.cover ? `<img alt="Cover of ${esc(b.title)}" src="https://covers.openlibrary.org/b/id/${+b.cover}-L.jpg">` : made;
+    const img = cov.querySelector("img"); if (img) img.addEventListener("error", () => { cov.innerHTML = made; }, { once: true });
+    const st = document.getElementById("mStatus"); st.textContent = b.now ? "Reading now" : "Read"; st.classList.toggle("now", b.now);
+    document.getElementById("mTitle").textContent = b.title;
+    document.getElementById("mBy").textContent = b.author;
+    document.getElementById("mDesc").textContent = b.description;
+    document.getElementById("mBuy").href = S.amazon + encodeURIComponent(`${b.title} ${b.author.split(/ & /)[0]}`);
+  };
+  const open = (i, el) => { opener = el; show(i); modal.classList.add("open"); document.getElementById("close").focus(); };
+  const shut = () => { modal.classList.remove("open"); opener && opener.focus(); };
+  document.getElementById("unit").addEventListener("click", e => { const b = e.target.closest(".book"); if (b) open(+b.dataset.i, b); });
+  document.getElementById("close").addEventListener("click", shut);
+  document.getElementById("prev").addEventListener("click", () => show(cur - 1));
+  document.getElementById("next").addEventListener("click", () => show(cur + 1));
+  modal.addEventListener("click", e => { if (e.target === modal) shut(); });
+  addEventListener("keydown", e => {
+    if (!modal.classList.contains("open")) return;
+    if (e.key === "Escape") shut(); else if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1);
+  });
+}
+</script>
+</body>
+</html>
