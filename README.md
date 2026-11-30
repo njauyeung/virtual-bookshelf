@@ -1,6 +1,6 @@
 # Virtual bookshelf
 
-Nathan Auyeung's books, shelved spine-out on a mid-century walnut bookshelf. Click a spine to pull out the book: cover, a short description, and a link to buy it on Amazon.ca.
+Nathan Auyeung's books, shelved spine-out on a mid-century walnut bookshelf. Click a spine to see its cover, author and a short description; the title links to the book on Amazon.ca.
 
 Live: https://njauyeung.github.io/virtual-bookshelf/
 
