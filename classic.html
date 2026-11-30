@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshelf · Nathan Auyeung</title>
+<meta name="description" content="Some of the things Nathan Auyeung is reading, and some of the things he's read.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tilt+Neon&display=swap" rel="stylesheet">
+<style>
+  /*
+    VOICE: a real room photographed in warm evening light.
+    IDEA: a walnut mid-century bookshelf against a plaster wall, lit from above, with two neon signs.
+    PICTURE: the shelf fills the frame: grained wood, deep cubbies, shaded spines casting shadows.
+    COLOUR/TYPE: walnut, warm plaster, oak floor; each spine in its book's colours; neon amber + blue.
+    LAYOUT: small header, the shelf centred, a cover card when a spine is clicked.
+  */
+  :root {
+    --ink: #2B2926; --muted: #7C766C; --blue: #2F5CFF;
+    --tier-h: 220px; --edge: 15px;
+    --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.22' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.22  0 0 0 0 0.09  0 0 0 0 0.02  1.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23A85E2C'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    --wood-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='900'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22 0.0025' numOctaves='5' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.22  0 0 0 0 0.09  0 0 0 0 0.02  1.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23A85E2C'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  body { font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--ink); overflow-x: clip; min-height: 100vh;
+         background: radial-gradient(900px 620px at 50% 18%, #F4EEE4 0%, #E3DACD 55%, #CFC4B4 100%); }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: var(--grain); opacity: .09; mix-blend-mode: multiply; }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 35%, transparent 55%, rgba(40,25,10,.28)); }
+  a { color: inherit; }
+
+  header { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 34px 24px 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .back { font-size: 14px; font-weight: 700; text-decoration: none; color: var(--muted); }
+  .back:hover, .back:focus-visible { color: var(--ink); outline: none; }
+  h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.05; letter-spacing: -.02em; margin-top: 6px; }
+  .count { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .count b { color: var(--ink); }
+
+  /* ---------- shelf ---------- */
+  .room { position: relative; z-index: 2; padding: 30px 16px 0; display: flex; justify-content: center; }
+  .unit { width: min(660px, 100%); position: relative; padding-bottom: 50px; filter: drop-shadow(0 26px 22px rgba(50,25,8,.35)); }
+  .tier { position: relative; margin-top: 24px; height: var(--tier-h); padding: var(--edge); border-radius: 28px;
+          background: var(--wood); background-size: 900px 160px;
+          box-shadow: inset 0 2px 0 rgba(255,220,180,.35), inset 0 -3px 0 rgba(0,0,0,.35), inset 3px 0 6px rgba(255,210,160,.18), inset -3px 0 6px rgba(0,0,0,.3); }
+  .tier::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+          background: linear-gradient(180deg, rgba(255,226,190,.22), transparent 18%, transparent 82%, rgba(0,0,0,.22)); }
+  .tier.l { margin-right: 58px; } .tier.r { margin-left: 58px; }
+  .cubbies { position: relative; height: 100%; display: flex; gap: var(--edge); }
+  .cubby { position: relative; height: 100%; border-radius: 15px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 12px 9px;
+           background: linear-gradient(180deg, #5C4A39 0%, #8B7660 38%, #9C876F 100%);
+           box-shadow: inset 0 20px 26px -6px rgba(0,0,0,.6), inset 10px 0 18px -8px rgba(0,0,0,.45), inset -10px 0 18px -8px rgba(0,0,0,.45); }
+  .cubby::before { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .25; mix-blend-mode: multiply; pointer-events: none; }
+  .cubby::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; pointer-events: none;
+           background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 40%), var(--wood); background-size: auto, 900px 160px; filter: brightness(1.18); }
+  .cubby > .shade { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 2; pointer-events: none;
+           background: linear-gradient(180deg, rgba(20,10,3,.55), rgba(20,10,3,.18) 45%, transparent); }
+  .cubby.main { flex: 1; } .cubby.side { flex: none; width: 164px; justify-content: center; }
+  .post { position: absolute; bottom: 100%; width: 24px; height: 24px; background: var(--wood-v); background-size: 160px 900px;
+          box-shadow: inset 3px 0 4px rgba(255,210,160,.25), inset -4px 0 5px rgba(0,0,0,.4); }
+  .legs { position: absolute; left: 11%; right: 11%; bottom: 0; height: 50px; display: flex; justify-content: space-between; }
+  .legs span { width: 28px; height: 50px; border-radius: 0 0 7px 7px; background: var(--wood-v); background-size: 160px 900px;
+               box-shadow: inset 3px 0 4px rgba(255,210,160,.25), inset -5px 0 6px rgba(0,0,0,.45); }
+  .floor { position: relative; z-index: 2; height: 110px; margin-top: -4px;
+           background: linear-gradient(180deg, rgba(0,0,0,.28), transparent 30%), repeating-linear-gradient(90deg, transparent 0 179px, rgba(0,0,0,.25) 179px 181px), var(--wood);
+           background-size: auto, auto, 900px 160px; filter: saturate(.85) brightness(1.08); }
+  .floor::after { content: ""; position: absolute; left: 50%; top: 0; width: min(560px, 80%); height: 30px; transform: translateX(-50%); border-radius: 50%;
+                  background: radial-gradient(rgba(0,0,0,.4), transparent 70%); }
+
+  /* ---------- books ---------- */
+  .row { position: relative; z-index: 1; display: flex; align-items: flex-end; height: 100%; }
+  .book { position: relative; height: calc(var(--h) * 1%); width: calc(var(--w) * 1.22); flex: none; border: 0; padding: 0; cursor: pointer; font: inherit;
+          background: var(--bg); color: var(--fg); border-radius: 3px 3px 2px 2px; margin-right: 1px; transform-origin: bottom center;
+          box-shadow: 5px 2px 9px rgba(0,0,0,.42), 1px 0 0 rgba(0,0,0,.35);
+          transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
+  .book::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+          background: linear-gradient(90deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,.08) 12%, rgba(255,255,255,.22) 28%, rgba(255,255,255,.06) 42%, rgba(0,0,0,0) 60%, rgba(0,0,0,.14) 82%, rgba(0,0,0,.42) 100%),
+                      linear-gradient(180deg, rgba(0,0,0,.25), transparent 4%, rgba(255,240,220,.08) 20%, transparent 55%, rgba(0,0,0,.12) 90%, rgba(0,0,0,.3)); }
+  .book::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--grain); opacity: .22; mix-blend-mode: multiply; }
+  .book .t { position: absolute; inset: 16px 3px 32px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl;
+             font-size: 13.5px; font-weight: 700; line-height: 1.06; text-align: center; overflow: hidden; text-shadow: 0 0 1px rgba(0,0,0,.15); }
+  .book.serif .t { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: .02em; }
+  .book .a { position: absolute; left: 1px; right: 1px; bottom: 12px; text-align: center; font-size: 8px; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; opacity: .85; }
+  .book.serif .a { font-family: Georgia, serif; }
+  .book .rule { position: absolute; left: 5px; right: 5px; height: 1.5px; background: currentColor; opacity: .4; }
+  .book:hover, .book:focus-visible { transform: translateY(-16px); outline: none; z-index: 3; box-shadow: 6px 14px 16px -4px rgba(0,0,0,.5); }
+  .book:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blue); }
+  .book.lean { transform: rotate(-8deg); transform-origin: bottom left; margin-left: 12px; }
+  .book.lean:hover, .book.lean:focus-visible { transform: rotate(-8deg) translateY(-14px); }
+
+  /* ---------- objects ---------- */
+  .obj { flex: none; position: relative; z-index: 1; }
+  .vase { width: 46px; height: 120px; }
+  .vase i { position: absolute; bottom: 0; left: 4px; width: 38px; height: 54px; border-radius: 45% 45% 40% 40% / 55% 55% 40% 40%;
+            background: radial-gradient(circle at 34% 28%, #FBF3E4, #C9B798 58%, #8F7B5C 100%); box-shadow: 6px 3px 9px rgba(0,0,0,.4); }
+  .vase s { position: absolute; bottom: 48px; left: 21px; width: 2.5px; height: 64px; background: #4E5B36; transform-origin: bottom; border-radius: 2px; }
+  .vase s:nth-of-type(2) { transform: rotate(-26deg); height: 56px; } .vase s:nth-of-type(3) { transform: rotate(24deg); height: 50px; }
+  .vase s::after { content: ""; position: absolute; top: -9px; left: -7px; width: 16px; height: 16px; border-radius: 50% 0; background: linear-gradient(135deg, #8EA265, #5D7040); transform: rotate(45deg); }
+  .bookend { width: 20px; height: 68px; border-radius: 3px 11px 3px 3px; background: linear-gradient(90deg, #221E1B, #57504A 45%, #1B1816); box-shadow: 5px 3px 8px rgba(0,0,0,.45); }
+  .orb { width: 54px; height: 78px; }
+  .orb i { position: absolute; bottom: 13px; left: 5px; width: 44px; height: 44px; border-radius: 50%;
+           background: radial-gradient(circle at 32% 28%, #fff 0 3%, #E7E1D6 10%, #B8AE9E 55%, #6E665B 100%); box-shadow: 6px 4px 10px rgba(0,0,0,.45); }
+  .orb s { position: absolute; bottom: 0; left: 9px; width: 36px; height: 14px; border-radius: 3px; background: linear-gradient(#3A332D, #17130F); }
+
+  /* ---------- neon signs ---------- */
+  .neon { position: relative; z-index: 1; align-self: center; margin-bottom: 18px; text-align: center; font-family: "Tilt Neon", Arial, sans-serif;
+          font-size: 27px; line-height: 1; color: #FFF6E8; white-space: nowrap; transform: rotate(-3deg);
+          text-shadow: 0 0 2px #fff, 0 0 6px var(--c), 0 0 14px var(--c), 0 0 28px var(--c), 0 0 46px var(--c); animation: hum 7s infinite; }
+  .neon small { display: block; font-size: 15px; margin-top: 4px; letter-spacing: .04em; }
+  .cubby.glow { background: radial-gradient(circle at 50% 45%, var(--wash) 0%, transparent 62%), linear-gradient(180deg, #5C4A39 0%, #8B7660 38%, #9C876F 100%); }
+  .amber { --c: #FF9A2E; --wash: rgba(255,170,80,.55); }
+  .blue { --c: #3E7BFF; --wash: rgba(90,140,255,.5); }
+  @keyframes hum { 0%, 90%, 100% { opacity: 1; } 92% { opacity: .78; } 93% { opacity: 1; } 95% { opacity: .85; } }
+
+  /* ---------- cover card ---------- */
+  .modal { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 20px;
+           background: rgba(30, 20, 12, .64); backdrop-filter: blur(5px); }
+  .modal.open { display: flex; }
+  .sheet { width: min(720px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #FBF9F5; border-radius: 22px; position: relative;
+           display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 30px; padding: 30px; align-items: center;
+           box-shadow: 0 30px 80px rgba(0,0,0,.45); animation: pull .35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes pull { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  .cover { aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; overflow: hidden; background: var(--bg); position: relative;
+           box-shadow: inset 5px 0 6px -3px rgba(0,0,0,.35), 0 16px 32px -10px rgba(0,0,0,.55); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .made { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 18px; color: var(--fg); }
+  .made b { font-size: 30px; line-height: 1.02; letter-spacing: -.02em; }
+  .made span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+  .info { display: flex; flex-direction: column; gap: 10px; }
+  .info h2 { font-size: clamp(25px, 3.4vw, 32px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+  .info h2 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: rgba(47,92,255,.45); transition: color .2s, text-decoration-color .2s; }
+  .info h2 a:hover, .info h2 a:focus-visible { color: var(--blue); text-decoration-color: var(--blue); outline: none; }
+  .info h2 a span { font-size: .6em; vertical-align: .25em; margin-left: 4px; }
+  .by { font-size: 16px; color: var(--muted); font-weight: 700; }
+  .desc { font-size: 17px; line-height: 1.55; margin-top: 4px; }
+  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #EFEAE2; color: var(--ink); font-size: 24px; cursor: pointer; }
+  .x:hover, .x:focus-visible { background: #E2DBCF; outline: none; }
+
+  @media (max-width: 640px) {
+    :root { --tier-h: 176px; --edge: 11px; }
+    .tier { border-radius: 22px; } .cubby { border-radius: 12px; padding: 0 6px 7px; }
+    .tier.l { margin-right: 16px; } .tier.r { margin-left: 16px; }
+    .cubby.side { width: 96px; }
+    .book { width: calc(var(--w) * .78); }
+    .book .t { font-size: 10px; inset: 12px 1px 22px; } .book .a { display: none; }
+    .neon { font-size: 16px; } .neon small { font-size: 11px; }
+    .vase, .orb { transform: scale(.75); transform-origin: bottom; } .vase { height: 96px; }
+    .sheet { grid-template-columns: 1fr; padding: 22px; gap: 18px; }
+    .cover { width: 180px; margin: 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="https://njauyeung.github.io/">← Projects</a>
+    <h1>Bookshelf</h1>
+  </div>
+  <p class="count" id="count"></p>
+</header>
+
+<div class="room"><div class="unit" id="unit"></div></div>
+<div class="floor" aria-hidden="true"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <button class="x" id="close" aria-label="Close">×</button>
+    <div class="cover" id="mCover"></div>
+    <div class="info">
+      <h2 id="mTitle"></h2>
+      <p class="by" id="mBy"></p>
+      <p class="desc" id="mDesc"></p>
+    </div>
+  </div>
+</div>
+
+<script src="books.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const S = window.SHELF;
+  const all = [...S.reading, ...S.read];
+  document.getElementById("count").innerHTML = `<b>${S.read.length}</b> read · <b>${S.reading.length}</b> reading`;
+
+  const spine = (b, i, lean) =>
+    `<button type="button" class="book${b.serif ? " serif" : ""}${lean ? " lean" : ""}" data-i="${i}" aria-label="${esc(b.title)} by ${esc(b.author)}"
+      style="--bg:${esc(b.spine[0])};--fg:${esc(b.spine[1])};--w:${+b.width}px;--h:${+b.h}">
+      <span class="rule" style="top:9px"></span><span class="t">${esc(b.title)}</span>
+      <span class="a">${esc(b.author.split(/ & |, /)[0].split(" ").pop())}</span><span class="rule" style="bottom:7px"></span></button>`;
+  const books = (from, n, leanLast) => `<div class="row">${all.slice(from, from + n).map((b, k) => spine(b, from + k, leanLast && k === n - 1)).join("")}</div>`;
+  const vase = `<div class="obj vase" aria-hidden="true"><i></i><s></s><s></s><s></s></div>`;
+  const orb = `<div class="obj orb" aria-hidden="true"><s></s><i></i></div>`;
+  const bookend = `<div class="obj bookend" aria-hidden="true"></div>`;
+  const grow = `<div style="flex:1"></div>`;
+  const neon = (cls, text) => `<div class="cubby side glow ${cls}"><span class="shade"></span><p class="neon">${text}</p></div>`;
+
+  const r = S.reading.length;
+  const tiers = [
+    { cls: "l", html: `<div class="cubby main"><span class="shade"></span>${books(0, r)}${grow}${vase}</div>${neon("amber", "In<small>progress</small>")}` },
+    { cls: "r", html: `<div class="cubby side"><span class="shade"></span>${orb}</div><div class="cubby main"><span class="shade"></span>${books(r, 6)}${grow}${bookend}</div>` },
+    { cls: "l", html: `<div class="cubby main"><span class="shade"></span>${books(r + 6, 5, true)}</div>${neon("blue", "Completed")}` },
+    { cls: "r", html: `<div class="cubby main"><span class="shade"></span>${bookend}${books(r + 11, 6)}${grow}${vase}</div>` },
+    { cls: "l", html: `<div class="cubby main"><span class="shade"></span>${books(r + 17, 5, true)}${grow}${orb}</div>` }
+  ];
+  document.getElementById("unit").innerHTML = tiers.map((t, i) =>
+    `<div class="tier ${t.cls}">${i ? `<span class="post" style="${i % 2 ? "right:22%" : "left:22%"}"></span>` : ""}<div class="cubbies">${t.html}</div></div>`).join("") +
+    `<div class="legs" aria-hidden="true"><span></span><span></span></div>`;
+
+  document.querySelectorAll(".book .t").forEach(el => { let f = parseFloat(getComputedStyle(el).fontSize); while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && f > 7) { f -= .5; el.style.fontSize = f + "px"; } });
+  document.querySelectorAll(".book .a").forEach(el => { let f = 8; while (el.scrollWidth > el.clientWidth && f > 5.5) { f -= .5; el.style.fontSize = f + "px"; } });
+
+  // cover card
+  const modal = document.getElementById("modal");
+  let opener = null;
+  const open = (i, el) => {
+    opener = el; const b = all[i];
+    const cov = document.getElementById("mCover");
+    cov.style.setProperty("--bg", b.spine[0]); cov.style.setProperty("--fg", b.spine[1]);
+    const made = `<div class="made"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`;
+    cov.innerHTML = b.cover ? `<img alt="Cover of ${esc(b.title)}" src="https://covers.openlibrary.org/b/id/${+b.cover}-L.jpg">` : made;
+    const img = cov.querySelector("img"); if (img) img.addEventListener("error", () => { cov.innerHTML = made; }, { once: true });
+    const url = S.amazon + encodeURIComponent(`${b.title} ${b.author.split(/ & /)[0]}`);
+    document.getElementById("mTitle").innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener" title="Find it on Amazon.ca">${esc(b.title)}<span aria-hidden="true">↗</span></a>`;
+    document.getElementById("mBy").textContent = b.author;
+    document.getElementById("mDesc").textContent = b.description;
+    modal.classList.add("open"); document.getElementById("close").focus();
+  };
+  const shut = () => { modal.classList.remove("open"); opener && opener.focus(); };
+  document.getElementById("unit").addEventListener("click", e => { const b = e.target.closest(".book"); if (b) open(+b.dataset.i, b); });
+  document.getElementById("close").addEventListener("click", shut);
+  modal.addEventListener("click", e => { if (e.target === modal) shut(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) shut(); });
+}
+</script>
+</body>
+</html>
